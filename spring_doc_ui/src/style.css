@@ -1,0 +1,199 @@
+:root,
+[data-theme='light'] {
+  --spring-green: #6db33f;
+  --spring-green-dark: #5a9e34;
+  --spring-green-light: #ebf5e6;
+  --spring-bg: #f4f6f4;
+  --spring-surface: #ffffff;
+  --spring-text: #2f3336;
+  --spring-muted: #6c757d;
+  --spring-border: #dfe3e6;
+  --spring-shadow: 0 8px 24px rgba(47, 51, 54, 0.08);
+  --spring-header-bg: #ffffff;
+  --spring-danger: #dc3545;
+  --spring-info: #0d6efd;
+  --spring-input-bg: #ffffff;
+  --spring-soft-bg: #fafbfa;
+  --spring-soft-bg-2: #f8faf8;
+  --spring-elevated-bg: #ffffff;
+  --spring-app-gradient-top: #ffffff;
+  --spring-status-offline-bg: #fff5f5;
+  --spring-status-offline-border: #f1aeb5;
+  --spring-status-online-border: #b8ddb0;
+  --spring-chip-border: #b8ddb0;
+  --spring-danger-hover-bg: #fff5f5;
+  --spring-progress-track: #e8ece8;
+  --spring-activity-border: #edf0ed;
+  --spring-badge-bg: #eef1f3;
+  --spring-info-bg: #e7f1ff;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --spring-green: #7cc45a;
+  --spring-green-dark: #9ed67f;
+  --spring-green-light: #243622;
+  --spring-bg: #111315;
+  --spring-surface: #1b1f23;
+  --spring-text: #e8eaed;
+  --spring-muted: #9aa0a6;
+  --spring-border: #343a40;
+  --spring-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --spring-header-bg: #1b1f23;
+  --spring-danger: #ff6b6b;
+  --spring-info: #6ea8fe;
+  --spring-input-bg: #262b30;
+  --spring-soft-bg: #1f2428;
+  --spring-soft-bg-2: #1a1e22;
+  --spring-elevated-bg: #262b30;
+  --spring-app-gradient-top: #1b1f23;
+  --spring-status-offline-bg: #2a1f21;
+  --spring-status-offline-border: #6d3b3f;
+  --spring-status-online-border: #3f6d3b;
+  --spring-chip-border: #3f6d3b;
+  --spring-danger-hover-bg: #2a1f21;
+  --spring-progress-track: #2d3339;
+  --spring-activity-border: #343a40;
+  --spring-badge-bg: #2d3339;
+  --spring-info-bg: #1f2a3d;
+  color-scheme: dark;
+}
+
+:root {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--spring-text);
+  background-color: var(--spring-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--spring-bg);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--spring-green-dark);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 10px 14px;
+  background: var(--spring-green);
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--spring-green-dark);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn.secondary {
+  background: var(--spring-input-bg);
+  color: var(--spring-green-dark);
+  border: 1px solid var(--spring-green);
+}
+
+.btn.secondary:hover:not(:disabled) {
+  background: var(--spring-green-light);
+}
+
+.btn.ghost {
+  background: var(--spring-input-bg);
+  color: var(--spring-text);
+  border: 1px solid var(--spring-border);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: var(--spring-green);
+  color: var(--spring-green-dark);
+}
+
+.btn.tiny {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.btn.danger {
+  background: var(--spring-input-bg);
+  color: var(--spring-danger);
+  border: 1px solid var(--spring-status-offline-border);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: var(--spring-danger-hover-bg);
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--spring-border);
+  border-radius: 6px;
+  background: var(--spring-input-bg);
+  color: var(--spring-text);
+  padding: 10px 12px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid rgba(109, 179, 63, 0.25);
+  border-color: var(--spring-green);
+}
+
+.panel {
+  background: var(--spring-surface);
+  border: 1px solid var(--spring-border);
+  border-radius: 8px;
+  box-shadow: var(--spring-shadow);
+}
+
+.page-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page-title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  color: var(--spring-text);
+}
+
+.page-subtitle {
+  margin: 0 0 24px;
+  color: var(--spring-muted);
+}

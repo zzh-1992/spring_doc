@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.vscode/
+uploads/
+.env
+*.log
+spring_doc_ui/node_modules/
+spring_doc_ui/dist/
+.DS_Store

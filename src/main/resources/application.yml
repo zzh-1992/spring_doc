@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: spring-doc
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/spring_doc
+    username: spring_doc
+    password: ${DB_PASSWORD:spring_doc}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  ai:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY}
+      chat:
+        options:
+          model: qwen-plus
+      embedding:
+        options:
+          model: text-embedding-v3
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024
+        initialize-schema: true
+
+app:
+  document:
+    upload-dir: ./uploads
+    chunk-size: 800
+    chunk-overlap: 100
+  rag:
+    top-k: 10
+  crawl:
+    max-pages: 20000
+    delay-ms: 300
+    parallelism: 100
+  url-import:
+    allowed-schemes:
+      - http
+      - https
+    blocked-hosts:
+      - localhost
+      - 127.0.0.1
+      - 0.0.0.0
+
+server:
+  port: 8090
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
