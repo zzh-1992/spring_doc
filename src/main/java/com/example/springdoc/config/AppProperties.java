@@ -15,6 +15,7 @@ public class AppProperties {
     private Rag rag = new Rag();
     private UrlImport urlImport = new UrlImport();
     private Crawl crawl = new Crawl();
+    private Mcp mcp = new Mcp();
 
     @Getter
     @Setter
@@ -43,5 +44,13 @@ public class AppProperties {
         private int maxPages = 200;
         private int delayMs = 300;
         private int parallelism = 4;
+    }
+
+    @Getter
+    @Setter
+    public static class Mcp {
+        private boolean enabled = true;
+        private String rbacTopicName = "RBAC";
+        private int maxToolCalls = 3;
     }
 }

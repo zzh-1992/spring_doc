@@ -19,18 +19,18 @@ public class ChatService {
 
     private final ChatSessionRepository chatSessionRepository;
     private final ChatMessageRepository chatMessageRepository;
-    private final RagService ragService;
+    private final AnswerOrchestrator answerOrchestrator;
     private final TopicService topicService;
     private final ObjectMapper objectMapper;
 
     public ChatService(ChatSessionRepository chatSessionRepository,
                        ChatMessageRepository chatMessageRepository,
-                       RagService ragService,
+                       AnswerOrchestrator answerOrchestrator,
                        TopicService topicService,
                        ObjectMapper objectMapper) {
         this.chatSessionRepository = chatSessionRepository;
         this.chatMessageRepository = chatMessageRepository;
-        this.ragService = ragService;
+        this.answerOrchestrator = answerOrchestrator;
         this.topicService = topicService;
         this.objectMapper = objectMapper;
     }
@@ -56,23 +56,29 @@ public class ChatService {
 
         saveMessage(session, MessageRole.USER, question, null);
 
-        AskResponse response = ragService.ask(question, resolvedTopicId, documentId);
+        AskResponse response = answerOrchestrator.ask(question, resolvedTopicId, documentId);
         saveMessage(session, MessageRole.ASSISTANT, response.getAnswer(), serializeCitations(response));
 
         return AskResponse.builder()
                 .sessionId(sessionId)
                 .answer(response.getAnswer())
                 .citations(response.getCitations())
+                .mode(response.getMode())
+                .toolCalls(response.getToolCalls())
+                .structured(response.getStructured())
                 .build();
     }
 
     @Transactional
     public AskResponse ask(String question, UUID topicId, UUID documentId) {
         UUID resolvedTopicId = topicId != null ? topicService.resolveTopicId(topicId).getId() : null;
-        AskResponse response = ragService.ask(question, resolvedTopicId, documentId);
+        AskResponse response = answerOrchestrator.ask(question, resolvedTopicId, documentId);
         return AskResponse.builder()
                 .answer(response.getAnswer())
                 .citations(response.getCitations())
+                .mode(response.getMode())
+                .toolCalls(response.getToolCalls())
+                .structured(response.getStructured())
                 .build();
     }
 

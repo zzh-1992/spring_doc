@@ -22,11 +22,19 @@ spring:
       max-request-size: 50MB
 
   ai:
+    model:
+      chat: deepseek
+      embedding: dashscope
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: deepseek-chat
     dashscope:
       api-key: ${DASHSCOPE_API_KEY}
       chat:
-        options:
-          model: qwen-plus
+        enabled: false
       embedding:
         options:
           model: text-embedding-v3
@@ -36,8 +44,21 @@ spring:
         distance-type: COSINE_DISTANCE
         dimensions: 1024
         initialize-schema: true
+    mcp:
+      client:
+        enabled: ${MCP_ENABLED:true}
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            mcs-j:
+              url: ${MCS_J_URL:http://localhost:8091}
 
 app:
+  mcp:
+    enabled: true
+    rbac-topic-name: RBAC
+    max-tool-calls: 3
   document:
     upload-dir: ./uploads
     chunk-size: 800
@@ -65,3 +86,8 @@ management:
     web:
       exposure:
         include: health,info
+
+logging:
+  level:
+    com.example.springdoc.service.AnswerOrchestrator: INFO
+    com.example.springdoc.service.ToolInvocationRecorder: INFO

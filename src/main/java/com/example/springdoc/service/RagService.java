@@ -36,10 +36,8 @@ public class RagService {
     }
 
     public AskResponse ask(String question, UUID topicId, UUID documentId) {
-        List<Document> retrieved = retrieve(question, topicId, documentId);
-        List<AskResponse.Citation> citations = retrieved.stream()
-                .map(this::toCitation)
-                .toList();
+        List<Document> retrieved = retrieveDocuments(question, topicId, documentId);
+        List<AskResponse.Citation> citations = buildCitations(retrieved);
 
         String answer = chatClient.prompt()
                 .system(SYSTEM_PROMPT)
@@ -50,7 +48,24 @@ public class RagService {
         return AskResponse.builder()
                 .answer(answer)
                 .citations(citations)
+                .mode(com.example.springdoc.model.AnswerMode.RAG)
+                .toolCalls(List.of())
+                .structured(null)
                 .build();
+    }
+
+    public List<Document> retrieveDocuments(String question, UUID topicId, UUID documentId) {
+        return retrieve(question, topicId, documentId);
+    }
+
+    public List<AskResponse.Citation> buildCitations(List<Document> documents) {
+        return documents.stream()
+                .map(this::toCitation)
+                .toList();
+    }
+
+    public String formatContext(List<Document> documents) {
+        return formatContextInternal(documents);
     }
 
     private List<Document> retrieve(String question, UUID topicId, UUID documentId) {
@@ -76,10 +91,10 @@ public class RagService {
                 %s
 
                 Question: %s
-                """.formatted(formatContext(retrieved), question);
+                """.formatted(formatContextInternal(retrieved), question);
     }
 
-    private String formatContext(List<Document> documents) {
+    private String formatContextInternal(List<Document> documents) {
         if (documents.isEmpty()) {
             return "(No matching excerpts were retrieved from the indexed documents.)";
         }

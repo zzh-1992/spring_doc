@@ -15,6 +15,7 @@ public class TopicService {
 
     public static final String DEFAULT_SPRING_TOPIC = "Spring";
     public static final String DEFAULT_TRINO_TOPIC = "Trino";
+    public static final String DEFAULT_RBAC_TOPIC = "RBAC";
 
     private final TopicRepository topicRepository;
     private final DocumentRepository documentRepository;

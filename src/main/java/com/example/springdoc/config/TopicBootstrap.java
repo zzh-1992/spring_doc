@@ -31,6 +31,10 @@ public class TopicBootstrap implements ApplicationRunner {
                 TopicService.DEFAULT_TRINO_TOPIC,
                 "Trino distributed SQL query engine documentation"
         );
+        topicService.ensureTopic(
+                TopicService.DEFAULT_RBAC_TOPIC,
+                "RBAC personas, buckets, schemas, and onboarding documentation"
+        );
 
         List<DocumentEntity> orphanDocuments = documentRepository.findByTopicIdIsNull();
         for (DocumentEntity document : orphanDocuments) {
