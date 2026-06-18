@@ -41,9 +41,10 @@
         <button class="btn secondary" type="submit" :disabled="crawling">{{ t('documents.crawl') }}</button>
       </form>
 
-      <label class="upload-btn btn secondary">
-        {{ t('documents.upload') }}
-        <input type="file" hidden @change="handleUpload" />
+      <label class="upload-btn btn secondary" :class="{ uploading }">
+        <span v-if="uploading" class="upload-spinner" aria-hidden="true" />
+        {{ uploading ? t('documents.uploading') : t('documents.upload') }}
+        <input type="file" hidden :disabled="uploading" @change="handleUpload" />
       </label>
 
       <button type="button" class="btn ghost paste-toggle" @click="showPasteForm = !showPasteForm">
@@ -64,6 +65,26 @@
           {{ importingPaste ? t('chat.sending') : t('documents.pasteImport') }}
         </button>
       </form>
+    </div>
+
+    <div v-if="uploading && uploadFileName" class="upload-progress">
+      <div class="upload-progress-header">
+        <strong>{{ uploadPhase === 'processing' ? t('documents.uploadProcessing') : t('documents.uploading') }}</strong>
+        <span class="upload-percent">{{ uploadPercent }}%</span>
+      </div>
+      <div
+        class="progress-track"
+        role="progressbar"
+        :aria-valuenow="uploadPercent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progress-fill" :style="{ width: `${uploadPercent}%` }" />
+      </div>
+      <p class="upload-progress-meta">
+        <span class="upload-file-name">{{ uploadFileName }}</span>
+        <span v-if="uploadSizeLabel">{{ uploadSizeLabel }}</span>
+      </p>
     </div>
 
     <CrawlProgressPanel v-if="crawlStatus" :status="crawlStatus" />
@@ -126,11 +147,12 @@ import {
   importUrl as importUrlApi,
   listDocuments,
   refreshDocument,
-  uploadDocument
+  uploadDocumentWithProgress
 } from '../api'
 import CrawlProgressPanel from './CrawlProgressPanel.vue'
 import { useCrawlJob } from '../composables/useCrawlJob'
 import { useI18n } from '../composables/useI18n'
+import { useToast } from '../composables/useToast'
 import { useTopics } from '../composables/useTopics'
 import type { DocumentItem, DocumentStatus } from '../types'
 import { TOPIC_PRESETS as presets } from '../types'
@@ -146,12 +168,20 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { showToast } = useToast()
 const { selectedTopicId, selectedTopic, loadTopics } = useTopics()
+
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 const documents = ref<DocumentItem[]>([])
 const loading = ref(false)
 const importing = ref(false)
 const importingPaste = ref(false)
+const uploading = ref(false)
+const uploadFileName = ref('')
+const uploadPercent = ref(0)
+const uploadPhase = ref<'uploading' | 'processing'>('uploading')
+const uploadSizeLabel = ref('')
 const showPasteForm = ref(false)
 const clearing = ref(false)
 const error = ref('')
@@ -283,18 +313,52 @@ async function handleUpload(event: Event) {
   const file = input.files?.[0]
   if (!file) return
 
+  if (file.size > MAX_UPLOAD_BYTES) {
+    const message = t('documents.uploadFileTooLarge')
+    error.value = message
+    showToast(message, 'error')
+    input.value = ''
+    return
+  }
+
+  uploading.value = true
+  uploadFileName.value = file.name
+  uploadPercent.value = 0
+  uploadPhase.value = 'uploading'
+  uploadSizeLabel.value = formatFileSize(file.size)
   error.value = ''
   actionMessage.value = ''
+
   try {
-    await uploadDocument(file, selectedTopicId.value)
-    actionMessage.value = t('documents.uploadSuccess', { name: file.name })
+    await uploadDocumentWithProgress(file, selectedTopicId.value, (progress) => {
+      uploadPercent.value = progress.percent
+      if (progress.percent >= 100) {
+        uploadPhase.value = 'processing'
+      }
+    })
+    const successMessage = t('documents.uploadSuccess', { name: file.name })
+    actionMessage.value = successMessage
+    showToast(successMessage, 'success')
     await loadDocuments()
     emit('updated')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : t('error.upload')
+    const message = e instanceof Error ? e.message : t('error.upload')
+    error.value = message
+    showToast(message, 'error')
   } finally {
+    uploading.value = false
+    uploadFileName.value = ''
+    uploadPercent.value = 0
+    uploadSizeLabel.value = ''
+    uploadPhase.value = 'uploading'
     input.value = ''
   }
+}
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
 async function handleRefresh(id: string) {
@@ -423,6 +487,76 @@ defineExpose({ loadDocuments })
 .action-form input,
 .upload-btn {
   width: 100%;
+}
+
+.upload-btn {
+  position: relative;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.upload-btn.uploading {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.upload-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.upload-progress {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--spring-border);
+  border-radius: 8px;
+  background: var(--spring-soft-bg-2);
+}
+
+.upload-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.upload-percent {
+  font-weight: 700;
+  color: var(--spring-green-dark);
+}
+
+.progress-track {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--spring-progress-track);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--spring-green) 0%, var(--spring-green-dark) 100%);
+  transition: width 0.2s ease;
+}
+
+.upload-progress-meta {
+  margin: 8px 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--spring-muted);
+}
+
+.upload-file-name {
+  word-break: break-all;
 }
 
 .paste-toggle {

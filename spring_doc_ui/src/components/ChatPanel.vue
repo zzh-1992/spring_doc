@@ -39,6 +39,10 @@
           <p v-if="message.role === 'user'" class="plain-text">{{ message.content }}</p>
           <MarkdownContent v-else-if="message.content" :content="message.content" />
           <div v-if="message.pending" class="typing">{{ t('chat.thinking') }}</div>
+          <StructuredAnswer v-if="message.structured" :structured="message.structured" />
+          <p v-if="message.toolCalls?.length" class="tool-call-hint">
+            {{ t('chat.toolsUsed', { tools: message.toolCalls.map((item) => item.name).join(', ') }) }}
+          </p>
           <CitationList v-if="message.citations?.length" :citations="message.citations" />
         </div>
       </article>
@@ -67,6 +71,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { askQuestion, createSession, listDocuments } from '../api'
 import MarkdownContent from './MarkdownContent.vue'
 import CitationList from './CitationList.vue'
+import StructuredAnswer from './StructuredAnswer.vue'
 import { useI18n } from '../composables/useI18n'
 import { useTopics } from '../composables/useTopics'
 import type { DocumentItem, UiMessage } from '../types'
@@ -104,6 +109,13 @@ const suggestions = computed(() => {
       t('suggestion.spring.1'),
       t('suggestion.spring.2'),
       t('suggestion.spring.3')
+    ]
+  }
+  if (topic === 'RBAC') {
+    return [
+      t('suggestion.rbac.1'),
+      t('suggestion.rbac.2'),
+      t('suggestion.rbac.3')
     ]
   }
   return []
@@ -189,7 +201,10 @@ async function sendMessage() {
         id: pendingMessage.id,
         role: 'assistant',
         content: response.answer,
-        citations: response.citations
+        citations: response.citations,
+        mode: response.mode,
+        toolCalls: response.toolCalls,
+        structured: response.structured
       }
     }
   } catch (e) {
@@ -352,6 +367,12 @@ onMounted(async () => {
   margin-top: 8px;
   color: var(--spring-muted);
   font-size: 0.85rem;
+}
+
+.tool-call-hint {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: var(--spring-muted);
 }
 
 .composer {

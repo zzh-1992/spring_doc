@@ -29,10 +29,25 @@ export interface Citation {
   excerpt: string
 }
 
+export type AnswerMode = 'RAG' | 'TOOL' | 'HYBRID'
+
+export interface ToolInvocation {
+  name: string
+  arguments?: string | null
+}
+
+export interface StructuredPayload {
+  type: string
+  data: unknown
+}
+
 export interface AskResponse {
   sessionId?: string | null
   answer: string
   citations: Citation[]
+  mode?: AnswerMode
+  toolCalls?: ToolInvocation[]
+  structured?: StructuredPayload | null
 }
 
 export interface ChatMessage {
@@ -67,6 +82,9 @@ export interface UiMessage {
   role: 'user' | 'assistant'
   content: string
   citations?: Citation[]
+  mode?: AnswerMode
+  toolCalls?: ToolInvocation[]
+  structured?: StructuredPayload | null
   pending?: boolean
 }
 
@@ -91,5 +109,10 @@ export const TOPIC_PRESETS: Record<string, TopicPreset> = {
     importUrl: 'https://doxygen.postgresql.org/files.html',
     crawlSeedUrl: 'https://doxygen.postgresql.org/files.html',
     crawlPathPrefix: '/'
+  },
+  RBAC: {
+    importUrl: '',
+    crawlSeedUrl: '',
+    crawlPathPrefix: ''
   }
 }

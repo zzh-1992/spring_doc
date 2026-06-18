@@ -29,12 +29,14 @@
     </header>
 
     <RouterView :key="locale" />
+    <ToastContainer />
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
+import ToastContainer from './components/ToastContainer.vue'
 import TopbarSettings from './components/TopbarSettings.vue'
 import { useI18n } from './composables/useI18n'
 

@@ -73,13 +73,62 @@ export function importContent(
   })
 }
 
+export interface UploadProgress {
+  loaded: number
+  total: number
+  percent: number
+}
+
 export function uploadDocument(file: File, topicId?: string | null): Promise<DocumentItem> {
-  const formData = new FormData()
-  formData.append('file', file)
-  const query = topicId ? `?topicId=${encodeURIComponent(topicId)}` : ''
-  return request<DocumentItem>(`/api/documents/upload${query}`, {
-    method: 'POST',
-    body: formData
+  return uploadDocumentWithProgress(file, topicId)
+}
+
+export function uploadDocumentWithProgress(
+  file: File,
+  topicId?: string | null,
+  onProgress?: (progress: UploadProgress) => void
+): Promise<DocumentItem> {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const query = topicId ? `?topicId=${encodeURIComponent(topicId)}` : ''
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${API_BASE}/api/documents/upload${query}`)
+
+    xhr.upload.addEventListener('progress', (event) => {
+      if (!event.lengthComputable || !onProgress) {
+        return
+      }
+      onProgress({
+        loaded: event.loaded,
+        total: event.total,
+        percent: Math.min(100, Math.round((event.loaded / event.total) * 100))
+      })
+    })
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText) as DocumentItem)
+        } catch {
+          reject(new Error('Invalid response'))
+        }
+        return
+      }
+
+      let detail = xhr.statusText
+      try {
+        const body = JSON.parse(xhr.responseText) as { detail?: string; message?: string }
+        detail = body.detail || body.message || detail
+      } catch {
+        // ignore parse errors
+      }
+      reject(new Error(detail))
+    })
+
+    xhr.addEventListener('error', () => reject(new Error('Network error')))
+    xhr.addEventListener('abort', () => reject(new Error('Upload cancelled')))
+    xhr.send(formData)
   })
 }
 
